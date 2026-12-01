@@ -1,5 +1,6 @@
 import React from 'react';
-import { I18nManager, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from './src/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { Feather } from '@expo/vector-icons';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -7,8 +8,6 @@ import { colors, radius } from './src/theme';
 import { Card, EmptyBox, PrimaryButton, SectionTitle, StatCard, TabBar } from './src/components';
 import { Calendar } from './src/Calendar';
 
-I18nManager.allowRTL(true);
-I18nManager.forceRTL(true);
 
 // Static sample data from the design. Replace with API data later.
 const data = {
@@ -163,5 +162,5 @@ const s = StyleSheet.create({
   ringText: { fontSize: 26, fontWeight: '800', color: colors.text },
   weightsHead: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   sectionTitleInline: { fontSize: 22, fontWeight: '800', color: colors.text, textAlign: 'right' },
-  fab: { position: 'absolute', left: 16, bottom: 92, width: 52, height: 52, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
+  fab: { position: 'absolute', start: 16, bottom: 92, width: 52, height: 52, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
 });
