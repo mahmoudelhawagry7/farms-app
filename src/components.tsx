@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import { Text } from './AppText';
 import { Feather } from '@expo/vector-icons';
 import { colors, radius } from './theme';
 
@@ -92,7 +93,7 @@ const s = StyleSheet.create({
   btn: { backgroundColor: colors.primary, borderRadius: 12, paddingHorizontal: 20, paddingVertical: 11, alignSelf: 'flex-start' },
   btnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   stat: { flex: 1, overflow: 'hidden', minHeight: 118, gap: 6, padding: 16 },
-  blob: { position: 'absolute', left: -14, bottom: -14, width: 56, height: 56, borderRadius: 28 },
+  blob: { position: 'absolute', end: -14, bottom: -14, width: 56, height: 56, borderRadius: 28 },
   statLabel: { fontSize: 13, color: colors.muted, textAlign: 'right' },
   statValueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   statValue: { fontSize: 24, fontWeight: '800' },
