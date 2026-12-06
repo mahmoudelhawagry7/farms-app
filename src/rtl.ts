@@ -1,20 +1,18 @@
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 
 /**
- * Arabic app: force right-to-left layout.
- * Must run before the first render (imported first in index.ts).
- * On Android/iOS the layout flips from the first launch of a fresh install in
- * most cases; if the OS had already started the app as LTR, it flips on the
- * next cold start (close the app fully and open it again).
+ * Arabic-only app: layout direction is fixed to RTL and applied explicitly with
+ * Yoga's `direction: 'rtl'` on the app root (see src/app/_layout.tsx), so the
+ * layout is identical on iOS, Android and web and never depends on the OS
+ * having flipped I18nManager (which only takes effect after an app restart).
+ *
+ * Native RTL auto-flipping is therefore switched off on purpose: with it on,
+ * `direction: 'rtl'` could be applied twice and rows would flip back.
  */
-I18nManager.allowRTL(true);
-I18nManager.forceRTL(true);
+I18nManager.allowRTL(false);
+I18nManager.forceRTL(false);
 
-export const isRTL = true;
-
-// Web preview: make the browser itself right-to-left so logical styles (start/end) resolve correctly.
-import { Platform } from 'react-native';
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
-  document.documentElement.dir = 'rtl';
   document.documentElement.lang = 'ar';
+  document.documentElement.dir = 'rtl';
 }
