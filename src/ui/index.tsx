@@ -1,242 +1,210 @@
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { ReactNode, useState } from 'react';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
 import {
+  Modal,
   Pressable,
   ScrollView,
-  StyleProp,
   StyleSheet,
-  Text as RNText,
+  Text,
   TextInput,
-  TextInputProps,
-  TextProps,
   View,
-  ViewStyle,
+  type KeyboardTypeOptions,
+  type StyleProp,
+  type ViewStyle,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radius, shadow, spacing } from '../theme';
+import { navItems } from '../data';
+import { C, R, cardShadow } from '../theme';
 
-type IconName = keyof typeof Ionicons.glyphMap;
+export function AppBar({ onMenu }: { onMenu: () => void }) {
+  return (
+    <View style={s.bar}>
+      <Pressable onPress={onMenu} hitSlop={12} style={s.menuBtn}>
+        <View style={s.menuLine} />
+        <View style={s.menuLine} />
+        <View style={s.menuLine} />
+      </Pressable>
+      <View style={s.brand}>
+        <Text style={s.brandText}>Farms</Text>
+        <View style={s.logo}>
+          <View style={s.logoInner} />
+        </View>
+      </View>
+    </View>
+  );
+}
 
-export function Text({ style, ...rest }: TextProps) {
-  return <RNText {...rest} style={[styles.text, style]} />;
+export function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const router = useRouter();
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={s.overlay} onPress={onClose}>
+        <Pressable style={s.panel} onPress={() => {}}>
+          <View style={s.panelHead}>
+            <Text style={s.panelTitle}>القائمة</Text>
+            <Text style={s.panelSub}>كل شاشات المزرعة</Text>
+          </View>
+          <ScrollView>
+            {navItems.map((item) => (
+              <Pressable
+                key={item.href}
+                style={s.navRow}
+                onPress={() => {
+                  onClose();
+                  router.push(item.href as never);
+                }}>
+                <Text style={s.navText}>{item.label}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
 }
 
 export function Screen({
+  title,
+  subtitle,
   children,
+  right,
   scroll = true,
-  fab,
 }: {
-  children: ReactNode;
+  title?: string;
+  subtitle?: string;
+  children: React.ReactNode;
+  right?: React.ReactNode;
   scroll?: boolean;
-  fab?: ReactNode;
 }) {
-  const insets = useSafeAreaInsets();
-  const body = <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>{children}</View>;
+  const [open, setOpen] = useState(false);
+  const body = (
+    <View style={s.body}>
+      {title ? (
+        <View style={s.head}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.title}>{title}</Text>
+            {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
+          </View>
+          {right}
+        </View>
+      ) : null}
+      {children}
+    </View>
+  );
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View style={s.root}>
+      <AppBar onMenu={() => setOpen(true)} />
       {scroll ? (
-        <ScrollView
-          contentContainerStyle={{ paddingBottom: 120 }}
-          showsVerticalScrollIndicator={false}
-        >
+        <ScrollView contentContainerStyle={s.scrollPad} showsVerticalScrollIndicator={false}>
           {body}
         </ScrollView>
       ) : (
         body
       )}
-      {fab}
+      <Drawer open={open} onClose={() => setOpen(false)} />
     </View>
   );
 }
 
-export function AppHeader({ onBell }: { onBell?: () => void }) {
-  return (
-    <View style={styles.header}>
-      <View style={styles.brandRow}>
-        <View style={styles.logo}>
-          <Ionicons name="leaf" size={16} color={colors.primary} />
-        </View>
-        <Text style={styles.brand}>Farms</Text>
-      </View>
-      <View style={styles.headerActions}>
-        <Pressable style={styles.iconBtn}>
-          <Ionicons name="moon-outline" size={18} color={colors.text} />
-        </Pressable>
-        <Pressable style={styles.iconBtn} onPress={onBell}>
-          <Ionicons name="notifications-outline" size={18} color={colors.text} />
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
-export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
-  return (
-    <View style={styles.pageHeader}>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={styles.pageTitle}>{title}</Text>
-        {subtitle ? <Text style={styles.muted}>{subtitle}</Text> : null}
-      </View>
-      <BackButton />
-    </View>
-  );
-}
-
-export function BackButton() {
-  return (
-    <Pressable style={styles.backBtn} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
-      {/* RTL: the back control sits on the left and points to the right */}
-      <Ionicons name="arrow-forward" size={18} color={colors.text} />
-    </Pressable>
-  );
-}
-
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.card, style]}>{children}</View>;
-}
-
-export function SectionTitle({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
-  return (
-    <View style={styles.sectionTitle}>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={styles.sectionHeading}>{title}</Text>
-        {subtitle ? <Text style={styles.muted}>{subtitle}</Text> : null}
-      </View>
-      {action}
-    </View>
-  );
-}
-
-const blobs = [colors.blobMint, colors.blobPeach, colors.blobLilac, colors.blobSky];
-
-export function StatTile({
-  label,
-  value,
-  note,
-  tone = 'default',
-  index = 0,
+export function Card({
+  children,
+  style,
+  tint,
 }: {
-  label: string;
-  value: string;
-  note?: string;
-  tone?: 'default' | 'danger' | 'primary';
-  index?: number;
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+  tint?: string;
 }) {
-  const valueColor = tone === 'danger' ? colors.danger : tone === 'primary' ? colors.primary : colors.text;
-  return (
-    <View style={styles.statTile}>
-      <View style={[styles.blob, { backgroundColor: blobs[index % blobs.length] }]} />
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text style={[styles.statValue, { color: valueColor }]}>{value}</Text>
-      {note ? <Text style={styles.statNote}>{note}</Text> : null}
-    </View>
-  );
+  return <View style={[s.card, tint ? { backgroundColor: tint } : null, style]}>{children}</View>;
 }
 
-export function Btn({
-  label,
-  onPress,
-  variant = 'primary',
-  icon,
-  small,
+export function Section({
+  title,
+  subtitle,
+  children,
   style,
 }: {
-  label: string;
-  onPress?: () => void;
-  variant?: 'primary' | 'soft' | 'outline' | 'danger' | 'amber';
-  icon?: IconName;
-  small?: boolean;
+  title: string;
+  subtitle?: string;
+  children?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
-  const bg =
-    variant === 'primary'
-      ? colors.primary
-      : variant === 'danger'
-        ? colors.danger
-        : variant === 'amber'
-          ? colors.amber
-          : variant === 'soft'
-            ? colors.primarySoft
-            : 'transparent';
-  const fg =
-    variant === 'primary' || variant === 'danger'
-      ? '#FFFFFF'
-      : variant === 'amber'
-        ? '#FFFFFF'
-        : colors.primary;
   return (
-    <Pressable
-      onPress={onPress}
-      style={[
-        styles.btn,
-        small && styles.btnSmall,
-        { backgroundColor: bg },
-        variant === 'outline' && { borderWidth: 1, borderColor: colors.border },
-        style,
-      ]}
-    >
-      {icon ? <Ionicons name={icon} size={small ? 14 : 16} color={fg} /> : null}
-      <Text style={[styles.btnLabel, { color: fg }, small && { fontSize: 13 }]}>{label}</Text>
-    </Pressable>
+    <Card style={style}>
+      <View style={s.sectionHead}>
+        <Text style={s.sectionTitle}>{title}</Text>
+        {subtitle ? <Text style={s.sectionSub}>{subtitle}</Text> : null}
+      </View>
+      <View style={s.hr} />
+      <View style={{ gap: 12 }}>{children}</View>
+    </Card>
   );
 }
 
-export function Chip({ label, active }: { label: string; active?: boolean }) {
-  return (
-    <View style={[styles.chip, active && { backgroundColor: colors.primarySoft }]}>
-      <Text style={[styles.chipLabel, active && { color: colors.primary }]}>{label}</Text>
-    </View>
-  );
-}
-
-export function Field({ label, ...rest }: { label: string } & TextInputProps) {
+export function Field({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  keyboardType,
+  multiline,
+  secure,
+}: {
+  label: string;
+  value?: string;
+  onChangeText?: (v: string) => void;
+  placeholder?: string;
+  keyboardType?: KeyboardTypeOptions;
+  multiline?: boolean;
+  secure?: boolean;
+}) {
   return (
     <View style={{ gap: 6 }}>
-      <Text style={styles.fieldLabel}>{label}</Text>
+      <Text style={s.label}>{label}</Text>
       <TextInput
-        placeholderTextColor={colors.muted}
-        {...rest}
-        style={[styles.input, rest.multiline && styles.inputMultiline, rest.style]}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={C.faint}
+        keyboardType={keyboardType}
+        multiline={multiline}
+        secureTextEntry={secure}
+        style={[s.input, multiline ? s.inputMulti : null]}
       />
     </View>
   );
 }
 
-export function Select({
+export function SelectField({
   label,
-  value,
   options,
+  value,
   onChange,
-  placeholder = 'اختر',
 }: {
   label: string;
-  value?: string;
   options: string[];
+  value: string;
   onChange: (v: string) => void;
-  placeholder?: string;
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ gap: 6, zIndex: open ? 10 : 1 }}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <Pressable style={styles.input} onPress={() => setOpen((o) => !o)}>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
-        <Text style={[styles.selectValue, !value && { color: colors.muted }]}>{value || placeholder}</Text>
+    <View style={{ gap: 6 }}>
+      <Text style={s.label}>{label}</Text>
+      <Pressable style={[s.input, s.select]} onPress={() => setOpen((o) => !o)}>
+        <Text style={s.chev}>⌄</Text>
+        <Text style={s.selectText}>{value || options[0]}</Text>
       </Pressable>
       {open ? (
-        <View style={styles.dropdown}>
+        <View style={s.dropdown}>
           {options.map((o) => (
             <Pressable
               key={o}
-              style={styles.dropdownRow}
+              style={s.option}
               onPress={() => {
                 onChange(o);
                 setOpen(false);
-              }}
-            >
-              <Text style={{ color: o === value ? colors.primary : colors.text }}>{o}</Text>
+              }}>
+              <Text style={[s.optionText, o === value ? { color: C.green, fontWeight: '700' } : null]}>{o}</Text>
             </Pressable>
           ))}
         </View>
@@ -245,187 +213,188 @@ export function Select({
   );
 }
 
-export function EmptyState({ icon, title, note }: { icon: IconName; title: string; note?: string }) {
+export function Btn({
+  title,
+  onPress,
+  variant = 'solid',
+  style,
+}: {
+  title: string;
+  onPress?: () => void;
+  variant?: 'solid' | 'outline' | 'soft';
+  style?: StyleProp<ViewStyle>;
+}) {
+  const bg = variant === 'solid' ? C.green : variant === 'soft' ? C.greenSoft : C.card;
+  const fg = variant === 'solid' ? '#FFFFFF' : C.greenDark;
   return (
-    <View style={styles.empty}>
-      <View style={styles.emptyIcon}>
-        <Ionicons name={icon} size={22} color={colors.primary} />
+    <Pressable onPress={onPress} style={[s.btn, { backgroundColor: bg, borderColor: variant === 'outline' ? C.green : 'transparent' }, style]}>
+      <Text style={[s.btnText, { color: fg }]}>{title}</Text>
+    </Pressable>
+  );
+}
+
+export function StatTile({
+  label,
+  value,
+  hint,
+  tint,
+  dot,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  tint?: string;
+  dot?: string;
+}) {
+  return (
+    <View style={[s.tile, tint ? { backgroundColor: tint, borderColor: 'transparent' } : null]}>
+      <View style={s.tileTop}>
+        <Text style={s.tileLabel}>{label}</Text>
+        {dot ? <View style={[s.dot, { backgroundColor: dot }]} /> : null}
       </View>
-      <Text style={styles.emptyTitle}>{title}</Text>
-      {note ? <Text style={[styles.muted, { textAlign: 'center' }]}>{note}</Text> : null}
+      <Text style={s.tileValue}>{value}</Text>
+      {hint ? <Text style={s.tileHint}>{hint}</Text> : null}
     </View>
   );
 }
 
-export function Ring({ percent, label }: { percent: number; label?: string }) {
+export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress?: () => void }) {
   return (
-    <View style={styles.ringWrap}>
-      <View style={styles.ring}>
-        <Text style={styles.ringValue}>{Math.round(percent)}%</Text>
-        {label ? <Text style={styles.ringLabel}>{label}</Text> : null}
-      </View>
-    </View>
+    <Pressable
+      onPress={onPress}
+      style={[s.chip, { backgroundColor: active ? C.greenSoft : C.card, borderColor: active ? C.green : C.line }]}>
+      <Text style={[s.chipText, active ? { color: C.greenDark, fontWeight: '700' } : null]}>{label}</Text>
+    </Pressable>
   );
 }
 
-export function KeyValue({ label, value, tone }: { label: string; value: string; tone?: 'danger' | 'primary' }) {
+export function Bars({ values, color = C.green }: { values: number[]; color?: string }) {
+  const max = Math.max(...values, 1);
   return (
-    <View style={{ gap: 2 }}>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text
-        style={[
-          styles.kvValue,
-          tone === 'danger' && { color: colors.danger },
-          tone === 'primary' && { color: colors.primary },
-        ]}
-      >
-        {value}
-      </Text>
+    <View style={s.bars}>
+      {values.map((v, i) => (
+        <View key={i} style={s.barCol}>
+          <View style={[s.chartBar, { height: Math.max(6, (v / max) * 92), backgroundColor: color }]} />
+        </View>
+      ))}
     </View>
   );
 }
 
-export const styles = StyleSheet.create({
-  text: { textAlign: 'right', writingDirection: 'rtl', color: colors.text },
-  screen: { flex: 1, backgroundColor: colors.bg },
-  header: {
+export function Row({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[s.row, style]}>{children}</View>;
+}
+
+export function KV({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
+  return (
+    <View style={s.kv}>
+      <Text style={s.kvK}>{k}</Text>
+      <Text style={[s.kvV, strong ? { fontWeight: '800', color: C.text } : null]}>{v}</Text>
+    </View>
+  );
+}
+
+export const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  bar: {
     flexDirection: 'row',
-    direction: 'rtl',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: spacing.sm,
-  },
-  brandRow: { flexDirection: 'row',
-    direction: 'rtl', alignItems: 'center', gap: 8 },
-  logo: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brand: { fontSize: 20, fontWeight: '800', letterSpacing: 0.4 },
-  headerActions: { flexDirection: 'row',
-    direction: 'rtl', gap: 8 },
-  iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  pageHeader: { flexDirection: 'row',
-    direction: 'rtl', alignItems: 'center', gap: 12, paddingVertical: spacing.sm },
-  pageTitle: { fontSize: 22, fontWeight: '800' },
-  backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: spacing.md, ...shadow },
-  sectionTitle: { flexDirection: 'row',
-    direction: 'rtl', alignItems: 'center', gap: 10, marginTop: spacing.sm },
-  sectionHeading: { fontSize: 17, fontWeight: '800' },
-  muted: { fontSize: 12.5, color: colors.muted },
-  statTile: {
-    flex: 1,
-    backgroundColor: colors.card,
-    borderRadius: radius.tile,
-    padding: 12,
-    gap: 4,
-    overflow: 'hidden',
-    ...shadow,
-  },
-  blob: {
-    position: 'absolute',
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    bottom: -22,
-    left: -14,
-    opacity: 0.9,
-  },
-  statLabel: { fontSize: 12, color: colors.muted },
-  statValue: { fontSize: 17, fontWeight: '800' },
-  statNote: { fontSize: 10.5, color: colors.muted },
-  btn: {
-    flexDirection: 'row',
-    direction: 'rtl',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: radius.pill,
+    height: 58,
+    backgroundColor: C.card,
+    borderBottomWidth: 1,
+    borderBottomColor: C.line,
   },
-  btnSmall: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill },
-  btnLabel: { fontSize: 14, fontWeight: '700' },
-  chip: {
-    flexDirection: 'row',
-    direction: 'rtl',
+  menuBtn: { gap: 4, paddingVertical: 4, paddingHorizontal: 2 },
+  menuLine: { width: 20, height: 2, borderRadius: 2, backgroundColor: C.text },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brandText: { fontSize: 18, fontWeight: '800', color: C.text, letterSpacing: 0.3 },
+  logo: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 2,
+    borderColor: C.green,
+    backgroundColor: C.greenSoft,
     alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radius.pill,
-    backgroundColor: colors.bg,
+    justifyContent: 'center',
   },
-  chipLabel: { fontSize: 12, fontWeight: '700', color: colors.text },
-  fieldLabel: { fontSize: 12.5, color: colors.text, fontWeight: '600' },
+  logoInner: { width: 12, height: 8, borderRadius: 6, backgroundColor: C.green, transform: [{ rotate: '-20deg' }] },
+  scrollPad: { padding: 16, paddingBottom: 48 },
+  body: { gap: 14 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  title: { fontSize: 22, fontWeight: '800', color: C.text, textAlign: 'right' },
+  subtitle: { fontSize: 12, color: C.muted, textAlign: 'right', marginTop: 2 },
+  card: {
+    backgroundColor: C.card,
+    borderRadius: R.lg,
+    borderWidth: 1,
+    borderColor: C.line,
+    padding: 16,
+    ...cardShadow,
+  },
+  sectionHead: { gap: 2 },
+  sectionTitle: { fontSize: 16, fontWeight: '800', color: C.text, textAlign: 'right' },
+  sectionSub: { fontSize: 11, color: C.muted, textAlign: 'right' },
+  hr: { height: 1, backgroundColor: C.line, marginVertical: 12 },
+  label: { fontSize: 12, color: C.muted, textAlign: 'right' },
   input: {
     minHeight: 46,
-    borderRadius: radius.input,
+    borderRadius: R.sm,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
+    borderColor: C.line,
+    backgroundColor: '#FBFDFB',
     paddingHorizontal: 12,
-    flexDirection: 'row',
-    direction: 'rtl',
-    alignItems: 'center',
-    gap: 8,
-    color: colors.text,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: C.text,
     textAlign: 'right',
     writingDirection: 'rtl',
   },
-  inputMultiline: { minHeight: 92, paddingTop: 12, textAlignVertical: 'top' },
-  selectValue: { flex: 1, textAlign: 'right', fontSize: 14, color: colors.text },
-  dropdown: {
-    borderRadius: radius.input,
+  inputMulti: { minHeight: 80, textAlignVertical: 'top' },
+  select: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  selectText: { fontSize: 14, color: C.text },
+  chev: { fontSize: 14, color: C.muted },
+  dropdown: { borderWidth: 1, borderColor: C.line, borderRadius: R.sm, backgroundColor: C.card, overflow: 'hidden' },
+  option: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: C.line },
+  optionText: { fontSize: 14, color: C.text, textAlign: 'right' },
+  btn: {
+    height: 48,
+    borderRadius: R.sm,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-    overflow: 'hidden',
-  },
-  dropdownRow: { paddingHorizontal: 12, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  empty: { alignItems: 'center', gap: 8, paddingVertical: 18 },
-  emptyIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyTitle: { fontSize: 14, fontWeight: '700' },
-  ringWrap: { alignItems: 'center', paddingVertical: 6 },
-  ring: {
-    width: 118,
-    height: 118,
-    borderRadius: 59,
-    borderWidth: 12,
-    borderColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+  btnText: { fontSize: 15, fontWeight: '800' },
+  tile: {
+    flex: 1,
+    backgroundColor: C.card,
+    borderRadius: R.md,
+    borderWidth: 1,
+    borderColor: C.line,
+    padding: 14,
+    gap: 4,
   },
-  ringValue: { fontSize: 20, fontWeight: '800' },
-  ringLabel: { fontSize: 11, color: colors.muted },
-  kvValue: { fontSize: 15, fontWeight: '800' },
+  tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  tileLabel: { fontSize: 11, color: C.muted, textAlign: 'right', flex: 1 },
+  dot: { width: 18, height: 18, borderRadius: 9 },
+  tileValue: { fontSize: 19, fontWeight: '800', color: C.text, textAlign: 'right' },
+  tileHint: { fontSize: 10, color: C.faint, textAlign: 'right' },
+  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1 },
+  chipText: { fontSize: 12, color: C.text },
+  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 100, paddingTop: 8 },
+  barCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
+  chartBar: { width: '70%', borderRadius: 6 },
+  row: { flexDirection: 'row', gap: 10 },
+  kv: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 3 },
+  kvK: { fontSize: 12, color: C.muted },
+  kvV: { fontSize: 13, color: C.text, fontWeight: '600' },
+  overlay: { flex: 1, backgroundColor: 'rgba(10,30,18,0.35)', flexDirection: 'row' },
+  panel: { width: '78%', backgroundColor: C.card, paddingTop: 26, paddingHorizontal: 8 },
+  panelHead: { paddingHorizontal: 14, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: C.line },
+  panelTitle: { fontSize: 17, fontWeight: '800', color: C.text, textAlign: 'right' },
+  panelSub: { fontSize: 11, color: C.muted, textAlign: 'right' },
+  navRow: { paddingVertical: 13, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: C.line },
+  navText: { fontSize: 14, color: C.text, textAlign: 'right' },
 });
