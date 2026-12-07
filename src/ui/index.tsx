@@ -19,17 +19,17 @@ import { C, R, cardShadow } from '../theme';
 export function AppBar({ onMenu }: { onMenu: () => void }) {
   return (
     <View style={s.bar}>
-      <Pressable onPress={onMenu} hitSlop={12} style={s.menuBtn}>
-        <View style={s.menuLine} />
-        <View style={s.menuLine} />
-        <View style={s.menuLine} />
-      </Pressable>
       <View style={s.brand}>
         <Text style={s.brandText}>Farms</Text>
         <View style={s.logo}>
           <View style={s.logoInner} />
         </View>
       </View>
+      <Pressable onPress={onMenu} hitSlop={12} style={s.menuBtn}>
+        <View style={s.menuLine} />
+        <View style={s.menuLine} />
+        <View style={s.menuLine} />
+      </Pressable>
     </View>
   );
 }
