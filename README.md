@@ -56,7 +56,14 @@ src/rtl.ts      RTL helpers
 
 ## Web deployment
 
-The demo is served from the `gh-pages` branch: `index.html`, a copy of it in each route folder so `/<route>` resolves directly, `404.html` as the catch-all, and `.nojekyll`. `app.json` sets `experiments.baseUrl` to `/farms-app` so assets resolve under the project path.
+The demo is served from the `gh-pages` branch. Build and patch it with:
+
+```bash
+npx expo export --platform web --output-dir dist
+node scripts/patch-web.js dist
+```
+
+`scripts/patch-web.js` sets the page title and social preview tags, copies `docs/og.png` into the build, writes `404.html` as the catch-all, and puts a copy of `index.html` in a folder per route so `/sales` and the other deep links return 200 instead of a 404. `.nojekyll` stops GitHub Pages from dropping the `_expo` folder. `app.json` sets `experiments.baseUrl` to `/farms-app` so assets resolve under the project path. `scripts/make-og.py` regenerates the preview image from the screenshots.
 
 ## What is not built yet
 
