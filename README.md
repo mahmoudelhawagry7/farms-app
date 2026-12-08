@@ -10,13 +10,13 @@ The web build is the mobile layout, so open it on a phone or in a narrow browser
 
 | | |
 |---|---|
-| ![Dashboard](docs/screenshots/01-dashboard.png) <br> Dashboard — farm KPIs | ![Cycles](docs/screenshots/02-cycles.png) <br> Cycles — start and track a batch |
-| ![Weights](docs/screenshots/03-weights.png) <br> Weights — average bird weight | ![Cycle expenses](docs/screenshots/04-cycle-expenses.png) <br> Cycle expenses |
-| ![Cycle report](docs/screenshots/05-cycle-report.png) <br> End-of-cycle report | ![General expenses](docs/screenshots/06-expenses.png) <br> General expenses |
-| ![Sales](docs/screenshots/07-sales.png) <br> Sales — record a sale | ![Invoice](docs/screenshots/08-invoice.png) <br> Sales invoice |
-| ![Accounts](docs/screenshots/09-accounts.png) <br> Accounts and roles | ![Reminders](docs/screenshots/10-reminders.png) <br> Reminders and notes |
-| ![Sensors](docs/screenshots/11-sensors.png) <br> Barn monitoring | ![Guide](docs/screenshots/12-guide.png) <br> Rearing guide and weight calculator |
-| ![Assistant](docs/screenshots/13-assistant.png) <br> Farm assistant | |
+| <img src="docs/screenshots/01-dashboard.png" width="300" alt="Dashboard"> <br> Dashboard: farm KPIs | <img src="docs/screenshots/02-cycles.png" width="300" alt="Cycles"> <br> Cycles: start and track a batch |
+| <img src="docs/screenshots/03-weights.png" width="300" alt="Weights"> <br> Weights: average bird weight | <img src="docs/screenshots/04-cycle-expenses.png" width="300" alt="Cycle expenses"> <br> Cycle expenses |
+| <img src="docs/screenshots/05-cycle-report.png" width="300" alt="Cycle report"> <br> End-of-cycle report | <img src="docs/screenshots/06-expenses.png" width="300" alt="General expenses"> <br> General expenses |
+| <img src="docs/screenshots/07-sales.png" width="300" alt="Sales"> <br> Sales: record a sale | <img src="docs/screenshots/08-invoice.png" width="300" alt="Invoice"> <br> Sales invoice |
+| <img src="docs/screenshots/09-accounts.png" width="300" alt="Accounts"> <br> Accounts and roles | <img src="docs/screenshots/10-reminders.png" width="300" alt="Reminders"> <br> Reminders and notes |
+| <img src="docs/screenshots/11-sensors.png" width="300" alt="Sensors"> <br> Barn monitoring | <img src="docs/screenshots/12-guide.png" width="300" alt="Guide"> <br> Rearing guide and weight calculator |
+| <img src="docs/screenshots/13-assistant.png" width="300" alt="Assistant"> <br> Farm assistant | |
 
 Navigation is a single stack with a side drawer that lists all 13 screens.
 
